@@ -4,6 +4,7 @@ services:
     runtime: node
     rootDir: app
     plan: free
+    region: frankfurt
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /healthz
