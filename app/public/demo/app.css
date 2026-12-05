@@ -1,0 +1,830 @@
+/* ===========================================================================
+   DemoIQ — оформление
+   ---------------------------------------------------------------------------
+   Цвета сторон выбраны не на глаз: пара CT/T прогнана через проверку на
+   различимость при дальтонизме и даёт запас ΔE 29 при нормальном зрении и
+   19.2 при протанопии на тёмной подложке. Это критичная пара — по ней читается
+   весь радар.
+
+   Гранаты намеренно НЕ участвуют в цветовой системе сторон: они различаются
+   формой, размером и текстурой. Если бы они брали свои цвета, ближайшие пары
+   (оранжевый молотов против красного террориста, фиолетовая HE против синего
+   контр-террориста) оказались бы неразличимы — проверка это показала прямо.
+   =========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* поверхности */
+  --bg:            #0b0d12;
+  --surface-1:     #12141a;
+  --surface-2:     #171a22;
+  --surface-3:     #1e222c;
+  --border:        #272c38;
+  --border-strong: #363d4d;
+
+  /* текст */
+  --ink:           #f2f4f8;
+  --ink-2:         #a8b0c0;
+  --ink-3:         #6f7789;
+
+  /* стороны — проверенная пара */
+  --ct:            #5aa7ff;
+  --ct-soft:       #3987e533;
+  --t:             #ff7766;
+  --t-soft:        #e6676733;
+  --target-ring:   #ffffff;
+
+  /* акцент интерфейса: отдельный от обеих сторон, чтобы кнопка не читалась
+     как принадлежность к команде */
+  --accent:        #f0a92b;
+  --accent-ink:    #1a1204;
+  --accent-soft:   #f0a92b1f;
+
+  /* состояния */
+  --good:          #2fa96b;
+  --warn:          #e0a33a;
+  --bad:           #e05c5c;
+
+  --radius:   14px;
+  --radius-s: 9px;
+  --gap:      18px;
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-2: 0 10px 30px rgba(0,0,0,.45);
+
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+/* Атрибут hidden должен побеждать инлайновый display. Без !important
+   элемент с style="display:flex" остаётся видимым, даже когда ему
+   поставили hidden — и индикатор загрузки висит поверх готовой страницы. */
+[hidden] { display: none !important; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4 { margin: 0 0 .4em; line-height: 1.2; letter-spacing: -.02em; }
+h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 780; }
+h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 700; }
+h3 { font-size: 18px; font-weight: 650; }
+h4 { font-size: 15px; font-weight: 650; }
+p  { margin: 0 0 1em; }
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+.mono { font-family: var(--mono); }
+.muted { color: var(--ink-2); }
+.dim   { color: var(--ink-3); }
+.small { font-size: 13px; }
+.tiny  { font-size: 12px; }
+
+.wrap { width: min(1220px, 100% - 32px); margin-inline: auto; }
+.wrap-narrow { width: min(820px, 100% - 32px); margin-inline: auto; }
+
+/* --- шапка ---------------------------------------------------------------- */
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  display: flex; align-items: center; gap: 16px;
+  height: 62px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 780; font-size: 18px; letter-spacing: -.03em;
+  color: var(--ink); text-decoration: none;
+}
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--ct), var(--t));
+  display: grid; place-items: center;
+  font-size: 13px; font-weight: 800; color: #fff;
+}
+.topnav { display: flex; gap: 4px; margin-left: 8px; }
+.topnav a {
+  color: var(--ink-2); padding: 7px 11px; border-radius: 8px;
+  font-size: 14px; font-weight: 500;
+}
+.topnav a:hover { background: var(--surface-2); color: var(--ink); text-decoration: none; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+.avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--surface-3); object-fit: cover;
+  border: 1px solid var(--border);
+}
+
+/* --- кнопки --------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+  font: inherit; font-weight: 600; font-size: 14px;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: background .14s, border-color .14s, transform .06s, opacity .14s;
+}
+.btn:hover { text-decoration: none; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { background: #ffbc46; }
+.btn-ghost { background: var(--surface-2); color: var(--ink); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-3); border-color: var(--border-strong); }
+.btn-quiet { background: transparent; color: var(--ink-2); }
+.btn-quiet:hover { background: var(--surface-2); color: var(--ink); }
+.btn-lg { padding: 14px 26px; font-size: 16px; border-radius: 12px; }
+.btn-steam {
+  background: #1b2838; color: #fff; border-color: #2a475e;
+}
+.btn-steam:hover { background: #22364d; }
+.btn-danger { background: transparent; color: var(--bad); border-color: transparent; }
+.btn-danger:hover { background: #e05c5c1a; }
+
+/* --- карточки ------------------------------------------------------------- */
+.card {
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.card-pad-lg { padding: 26px; }
+.card-head {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.card-head h3 { margin: 0; }
+.card-head .muted { font-size: 13px; }
+
+.section { margin-block: 40px; }   /* именно margin-block: сокращение margin обнуляло бы margin-inline:auto у .wrap и секция уезжала бы влево */
+.section > h2 { margin-bottom: 6px; }
+.section > .section-sub { color: var(--ink-2); margin-bottom: 18px; max-width: 70ch; }
+
+.grid { display: grid; gap: var(--gap); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+
+/* --- плитки показателей ---------------------------------------------------
+   Плитка это не график: у неё нет осей и ей не нужен цвет для смысла.
+   Число несёт значение, подпись несёт идентичность. Цветом ничего
+   не кодируется намеренно.                                                  */
+.stat-row {
+  display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+}
+.stat {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-s); padding: 13px 14px;
+}
+.stat-label {
+  font-size: 11px; font-weight: 600; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--ink-3); margin-bottom: 5px;
+}
+.stat-value {
+  font-size: 25px; font-weight: 720; letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums; line-height: 1.1;
+}
+.stat-sub { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+.stat-na { color: var(--ink-3); font-size: 17px; font-weight: 500; }
+
+/* --- главное число --------------------------------------------------------- */
+.hero-score {
+  display: flex; align-items: center; gap: 26px; flex-wrap: wrap;
+}
+.score-dial { position: relative; width: 148px; height: 148px; flex: none; }
+.score-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.score-dial .score-text {
+  position: absolute; inset: 0; display: grid; place-content: center;
+  text-align: center;
+}
+.score-text b {
+  display: block; font-size: 46px; font-weight: 780; letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.score-text span { font-size: 11px; color: var(--ink-3); letter-spacing: .08em;
+  text-transform: uppercase; font-weight: 600; }
+
+/* --- шкалы 1-100 -----------------------------------------------------------
+   Значение кодируется ДЛИНОЙ, а не цветом. Один акцентный тон на все пять
+   шкал: так их нельзя перепутать между собой и не возникает ложного
+   «красное значит плохо» там, где шкала просто измеряет.                    */
+.meter { margin-bottom: 18px; }
+.meter:last-child { margin-bottom: 0; }
+.meter-head {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px;
+}
+.meter-name { font-weight: 620; font-size: 15px; }
+.meter-val {
+  margin-left: auto; font-variant-numeric: tabular-nums;
+  font-weight: 700; font-size: 17px;
+}
+.meter-val.na { color: var(--ink-3); font-size: 13px; font-weight: 500; }
+.meter-track {
+  height: 9px; background: var(--surface-3); border-radius: 5px;
+  overflow: hidden; position: relative;
+}
+.meter-fill {
+  height: 100%; border-radius: 5px;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 65%, #000), var(--accent));
+  transition: width .5s cubic-bezier(.3,.8,.4,1);
+}
+.meter-track.empty {
+  background: repeating-linear-gradient(135deg,
+    var(--surface-3) 0 6px, var(--surface-2) 6px 12px);
+}
+.meter-note { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+.meter-components {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  margin-top: 7px; font-size: 12px; color: var(--ink-3);
+}
+.meter-components span b { color: var(--ink-2); font-weight: 600; }
+
+/* --- метки ---------------------------------------------------------------- */
+.tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 1.6;
+  background: var(--surface-3); color: var(--ink-2);
+  border: 1px solid var(--border);
+}
+.tag-ct { background: var(--ct-soft); color: #9ec8fb; border-color: #3987e555; }
+.tag-t  { background: var(--t-soft);  color: #f4a9a9; border-color: #e6676755; }
+.tag-accent { background: var(--accent-soft); color: var(--accent); border-color: #f0a92b44; }
+.tag-good { background: #2fa96b1f; color: #6ed3a1; border-color: #2fa96b44; }
+.tag-bad  { background: #e05c5c1f; color: #f0a0a0; border-color: #e05c5c44; }
+
+.sev-3 { background: #e05c5c1f; color: #f0a0a0; border-color: #e05c5c55; }
+.sev-2 { background: #e0a33a1f; color: #e9c07a; border-color: #e0a33a55; }
+.sev-1 { background: var(--surface-3); color: var(--ink-2); }
+
+/* --- список смертей -------------------------------------------------------- */
+.death-list { display: grid; gap: 12px; }
+.death {
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.death.open { border-color: var(--border-strong); }
+.death-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px; cursor: pointer; user-select: none;
+  background: none; border: 0; width: 100%; text-align: left;
+  font: inherit; color: inherit;
+}
+.death-head:hover { background: var(--surface-2); }
+.death-no {
+  width: 34px; height: 34px; flex: none; border-radius: 9px;
+  background: var(--surface-3); display: grid; place-items: center;
+  font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums;
+}
+.death-main { min-width: 0; flex: 1; }
+.death-title { font-weight: 620; font-size: 15px; }
+.death-meta { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.death-chev { color: var(--ink-3); transition: transform .18s; flex: none; }
+.death.open .death-chev { transform: rotate(180deg); }
+.death-body { padding: 0 18px 18px; display: none; }
+.death.open .death-body { display: block; }
+
+.cause {
+  border-left: 3px solid var(--border-strong);
+  padding: 2px 0 2px 14px; margin-bottom: 14px;
+}
+.cause.sev3 { border-left-color: var(--bad); }
+.cause.sev2 { border-left-color: var(--warn); }
+.cause-title { font-weight: 640; margin-bottom: 4px; display: flex; gap: 9px; align-items: center; }
+.cause-explain { color: var(--ink-2); font-size: 14px; margin-bottom: 8px; }
+.cause-advice {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-s); padding: 11px 13px;
+  font-size: 14px; color: var(--ink);
+}
+.cause-advice b { color: var(--accent); font-weight: 650; }
+.cause-facts {
+  margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+}
+
+/* --- радар ---------------------------------------------------------------- */
+.radar-box {
+  position: relative; background: #080a0e;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  overflow: hidden;
+}
+/* Радар квадратный, поэтому на широком экране он вырастает до высоты
+   всей колонки и выдавливает остальное. Ограничиваем ширину — высота
+   следует за ней сама. */
+/* Радар квадратный: ограничиваем его и по высоте экрана, иначе карта не
+   помещается целиком и приходится скроллить туда-сюда. */
+.radar-wide { max-width: min(980px, 72vh); margin-inline: auto; }
+/* В разборе смерти радар остаётся на виду, пока читаешь причины:
+   иначе приходится скроллить туда-сюда между текстом и картинкой. */
+.radar-sticky { position: sticky; top: 78px; }
+@media (max-width: 900px) { .radar-sticky { position: static; } }
+.radar-box canvas { display: block; width: 100%; height: auto; }
+.radar-legend {
+  display: flex; flex-wrap: wrap; gap: 8px 16px;
+  padding: 10px 14px; border-top: 1px solid var(--border);
+  background: var(--surface-1); font-size: 12px; color: var(--ink-2);
+}
+.legend-item { display: flex; align-items: center; gap: 7px; }
+.legend-swatch { width: 13px; height: 13px; border-radius: 4px; flex: none; }
+.legend-swatch.ct { background: var(--ct); }
+.legend-swatch.t  { background: var(--t); }
+.legend-swatch.target { background: transparent; border: 2px solid #fff; border-radius: 50%; }
+.legend-swatch.smoke { background: radial-gradient(circle, #eef1f6 0 45%, #b9c1d0 100%); border-radius: 50%; }
+.legend-swatch.fire {
+  background: #ff9a3c; border-radius: 2px;
+  clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+.legend-swatch.flash { background: #ffe9a8; border-radius: 2px; transform: rotate(45deg); }
+.legend-swatch.he { background: rgba(255,107,94,.25); border: 2px solid #ff6b5e; border-radius: 2px; transform: rotate(45deg); }
+.legend-swatch.shot { width: 16px; height: 3px; border-radius: 2px; background: linear-gradient(90deg, #fff6d6, rgba(255,246,214,0)); }
+.legend-swatch.killer { border: 2px dashed #ffd166; border-radius: 50%; background: transparent; }
+.legend-swatch.ct { background: #5aa7ff; }
+.legend-swatch.t  { background: #ff7766; }
+.radar-legend .dim { color: var(--ink-3); margin-left: auto; }
+
+/* Кнопки поверх радара: приближение, вся карта, уровни карты */
+.radar-view { position: relative; }
+.radar-tools {
+  position: absolute; bottom: 10px; right: 10px; z-index: 4;
+  display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+}
+.rtool-levels { display: inline-flex; gap: 6px; }
+.rtool-levels[hidden] { display: none !important; }
+.rtool {
+  font: inherit; font-size: 12px; font-weight: 600;
+  padding: 6px 10px; border-radius: 8px; cursor: pointer;
+  background: rgba(12,14,20,.82); color: var(--ink-2);
+  border: 1px solid rgba(255,255,255,.12);
+  backdrop-filter: blur(6px);
+}
+.rtool:hover { color: var(--ink); border-color: rgba(255,255,255,.28); }
+.rtool.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.radar-box canvas { cursor: grab; touch-action: pan-y; }
+
+.radar-tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: rgba(12,14,20,.96); border: 1px solid var(--border-strong);
+  border-radius: 8px; padding: 7px 10px; font-size: 12px;
+  color: var(--ink); white-space: nowrap; box-shadow: var(--shadow-2);
+  opacity: 0; transition: opacity .1s;
+}
+.radar-tooltip.show { opacity: 1; }
+
+/* --- проигрыватель --------------------------------------------------------- */
+.player-bar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-top: 1px solid var(--border);
+  background: var(--surface-1); flex-wrap: wrap;
+}
+.player-bar .btn { padding: 7px 12px; font-size: 13px; }
+.scrub { flex: 1; min-width: 180px; accent-color: var(--accent); }
+.round-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+.round-pill {
+  width: 30px; height: 26px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.round-pill:hover { border-color: var(--border-strong); color: var(--ink); }
+.round-pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.round-pill.won::after { content: ""; }
+
+/* --- лендинг --------------------------------------------------------------- */
+.hero { padding: 72px 0 56px; position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: -40% 20% auto -10%; height: 560px;
+  background: radial-gradient(60% 55% at 30% 40%, #3987e522, transparent 70%),
+              radial-gradient(50% 50% at 75% 30%, #e6676722, transparent 70%);
+  pointer-events: none;
+}
+.hero-inner { position: relative; }
+.hero h1 { max-width: 16ch; }
+.hero-lead { font-size: 19px; color: var(--ink-2); max-width: 58ch; margin-bottom: 28px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.hero-note { font-size: 13px; color: var(--ink-3); margin-top: 14px; }
+
+.feature { display: flex; gap: 14px; align-items: flex-start; }
+.feature-icon {
+  width: 38px; height: 38px; border-radius: 10px; flex: none;
+  background: var(--surface-3); display: grid; place-items: center;
+  font-size: 18px;
+}
+.feature h4 { margin-bottom: 4px; }
+.feature p { color: var(--ink-2); font-size: 14px; margin: 0; }
+
+/* --- тарифы ---------------------------------------------------------------- */
+.plans { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.plan {
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; display: flex; flex-direction: column;
+}
+.plan.highlight {
+  border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-2);
+  position: relative;
+}
+.plan.highlight::before {
+  content: "Выбор большинства"; position: absolute; top: -11px; left: 22px;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+  letter-spacing: .02em;
+}
+.plan-name { font-size: 15px; font-weight: 700; }
+.plan-tagline { color: var(--ink-3); font-size: 13px; margin-bottom: 14px; }
+.plan-price { font-size: 38px; font-weight: 780; letter-spacing: -.035em; }
+.plan-price small { font-size: 15px; font-weight: 500; color: var(--ink-3); }
+.plan ul { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 9px; }
+.plan li { font-size: 14px; color: var(--ink-2); padding-left: 24px; position: relative; }
+.plan li::before {
+  content: "✓"; position: absolute; left: 0; top: 0;
+  color: var(--good); font-weight: 700;
+}
+.plan .btn { margin-top: auto; }
+
+/* --- загрузка --------------------------------------------------------------- */
+.dropzone {
+  border: 2px dashed var(--border-strong); border-radius: var(--radius);
+  padding: 46px 26px; text-align: center; cursor: pointer;
+  background: var(--surface-1); transition: border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone.drag {
+  border-color: var(--accent); background: var(--accent-soft);
+}
+.dropzone h3 { margin-bottom: 6px; }
+.dropzone p { color: var(--ink-2); margin: 0; font-size: 14px; }
+
+.progress-wrap { margin-top: 18px; }
+.progress-track {
+  height: 7px; background: var(--surface-3); border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--accent); border-radius: 4px;
+  transition: width .35s ease; width: 0;
+}
+.progress-label {
+  display: flex; justify-content: space-between; font-size: 13px;
+  color: var(--ink-2); margin-top: 8px;
+}
+
+/* --- таблица игроков --------------------------------------------------------- */
+.ptable { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ptable th {
+  text-align: right; font-size: 11px; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--ink-3); font-weight: 600;
+  padding: 8px 10px; border-bottom: 1px solid var(--border);
+}
+.ptable th:first-child, .ptable td:first-child { text-align: left; }
+.ptable td {
+  padding: 9px 10px; text-align: right; border-bottom: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+}
+.ptable tbody tr { cursor: pointer; }
+.ptable tbody tr:hover td { background: var(--surface-2); }
+.ptable tbody tr.selected td {
+  background: var(--accent-soft);
+  border-bottom-color: #f0a92b44;
+}
+.ptable .pname { display: flex; align-items: center; gap: 9px; font-weight: 600; }
+.side-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.side-dot.ct { background: var(--ct); }
+.side-dot.t  { background: var(--t); }
+
+/* --- выбор роли ------------------------------------------------------------- */
+.role-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.role {
+  border: 1px solid var(--border); background: var(--surface-1);
+  border-radius: var(--radius-s); padding: 13px 15px; cursor: pointer;
+  text-align: left; font: inherit; color: inherit; transition: border-color .14s, background .14s;
+}
+.role:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.role.selected { border-color: var(--accent); background: var(--accent-soft); }
+.role b { display: block; font-size: 14px; margin-bottom: 2px; }
+.role span { font-size: 12px; color: var(--ink-3); }
+
+/* --- баннеры ---------------------------------------------------------------- */
+.banner {
+  border-radius: var(--radius); padding: 16px 18px; font-size: 14px;
+  border: 1px solid var(--border); background: var(--surface-2);
+  display: flex; gap: 13px; align-items: flex-start;
+}
+.banner-accent { border-color: #f0a92b44; background: var(--accent-soft); }
+.banner-bad { border-color: #e05c5c44; background: #e05c5c14; }
+.banner-icon { font-size: 18px; line-height: 1.3; flex: none; }
+.banner b { font-weight: 650; }
+
+/* --- конверсия --------------------------------------------------------------- */
+.upsell {
+  background:
+    radial-gradient(90% 120% at 10% 0%, #f0a92b1a, transparent 60%),
+    var(--surface-1);
+  border: 1px solid #f0a92b33; border-radius: var(--radius);
+  padding: 30px; text-align: center;
+}
+.upsell h2 { margin-bottom: 10px; }
+.upsell p { color: var(--ink-2); max-width: 62ch; margin: 0 auto 20px; }
+
+/* --- прочее ------------------------------------------------------------------ */
+.divider { height: 1px; background: var(--border); margin: 28px 0; border: 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 13px; }
+.kv dt { color: var(--ink-3); }
+.kv dd { margin: 0; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.footer {
+  border-top: 1px solid var(--border); margin-top: 70px;
+  padding: 28px 0 44px; color: var(--ink-3); font-size: 13px;
+}
+.footer-inner { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; }
+
+details.raw > summary {
+  cursor: pointer; color: var(--ink-3); font-size: 13px; padding: 6px 0;
+  list-style: none;
+}
+details.raw > summary::-webkit-details-marker { display: none; }
+details.raw > summary::before { content: "▸ "; }
+details.raw[open] > summary::before { content: "▾ "; }
+details.raw pre {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--radius-s); padding: 12px; overflow: auto;
+  font-size: 12px; color: var(--ink-2); max-height: 320px;
+}
+
+.spinner {
+  width: 17px; height: 17px; border-radius: 50%;
+  border: 2px solid var(--border-strong); border-top-color: var(--accent);
+  animation: spin .7s linear infinite; flex: none;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 720px) {
+  body { font-size: 14px; }
+  .topnav { display: none; }
+  /* Шапка на телефоне: счётчик и ник переносились на две строки и ломали
+     высоту. Оставляем бренд, аватар и выход. */
+  .topbar-right .tag { display: none; }
+  .topbar-right .small { display: none; }
+  .topbar-inner { height: 56px; gap: 10px; }
+  .brand { font-size: 16px; }
+  .hero { padding: 44px 0 34px; }
+  .card { padding: 16px; }
+  .score-dial { width: 116px; height: 116px; }
+  .score-text b { font-size: 36px; }
+}
+
+/* путь к демке на диске (локальная версия) */
+.path-row { display: grid; gap: 8px; margin-top: 16px; }
+.path-field { display: flex; gap: 10px; flex-wrap: wrap; }
+.path-field input { flex: 1 1 280px; min-width: 0; background: var(--bg); color: inherit;
+  border: 1px solid var(--line, #2a2f3a); border-radius: 10px; padding: 11px 14px;
+  font: 13px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.path-field input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+
+/* --- клип смерти: 5 секунд до и после ------------------------------------ */
+.radar-box { background: #090c11; box-shadow: inset 0 0 0 1px rgba(120,150,190,.06); }
+.rtool-play { color: var(--ink); border-color: rgba(240,169,43,.55); }
+.rtool-play:hover { border-color: var(--accent); }
+.clip-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 12px; border-top: 1px solid var(--border);
+  background: var(--surface-1);
+}
+.clip-bar[hidden] { display: none !important; }
+.clip-bar .btn { padding: 6px 11px; font-size: 13px; }
+.clip-play { min-width: 40px; }
+.clip-track { position: relative; flex: 1; min-width: 150px; display: flex; align-items: center; }
+.clip-track .scrub { width: 100%; min-width: 0; }
+.clip-death {
+  position: absolute; top: 50%; width: 3px; height: 16px; margin-left: -1.5px;
+  transform: translateY(-50%); border-radius: 2px; background: #ff6b5e;
+  box-shadow: 0 0 0 2px rgba(8,10,14,.8); pointer-events: none;
+}
+.clip-label { min-width: 58px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.clip-label.now { color: #ff8a80; font-weight: 700; }
+@media (max-width: 520px) { .clip-exit { flex-basis: 100%; } }
+
+/* --- радар: только подсказка по управлению ------------------------------- */
+.radar-hint { justify-content: center; color: var(--ink-3); font-size: 12px; }
+
+/* --- карточка похожего профессионала -------------------------------------- */
+.pro-card { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.pro-photo {
+  position: relative; width: 104px; height: 104px; flex: none; border-radius: 18px;
+  overflow: hidden; background:
+    radial-gradient(120% 90% at 30% 20%, rgba(240,169,43,.35), transparent 60%),
+    linear-gradient(160deg, #1b2230, #0e1218);
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.pro-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s; }
+.pro-photo.has-photo img { opacity: 1; }
+.pro-photo.has-photo .pro-mono { display: none; }
+.pro-mono {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 38px; font-weight: 800; letter-spacing: -.02em; color: rgba(255,255,255,.88);
+}
+.pro-main { min-width: 0; }
+.pro-kicker { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.pro-name { font-size: 30px; margin: 2px 0 4px; line-height: 1.1; }
+.pro-arch { color: var(--ink-2); font-size: 14px; margin-bottom: 8px; }
+.pro-link { font-size: 13px; font-weight: 600; }
+
+/* --- список игроков под радаром: номер на карте = номер здесь ------------ */
+.radar-roster {
+  display: grid; gap: 5px; padding: 8px 10px;
+  border-top: 1px solid var(--border); background: var(--surface-1);
+}
+.radar-roster:empty { display: none; }
+.roster-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.roster-side {
+  font-size: 11px; font-weight: 800; letter-spacing: .06em; width: 26px; flex: none;
+}
+.roster-side.ct { color: #8cc3ff; }
+.roster-side.t { color: #ffa597; }
+.rchip {
+  display: inline-flex; align-items: center; gap: 5px; max-width: 100%;
+  padding: 2px 8px 2px 2px; border-radius: 999px; font-size: 11.5px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+  color: var(--ink-2);
+}
+.rchip .rname { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 10ch; }
+.rnum { width: 21px; height: 21px; border-radius: 50%; flex: none; display: block; }
+.rchip i { font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+.rchip.me { border-color: rgba(255,255,255,.7); color: var(--ink); }
+.rchip.me .rnum { box-shadow: 0 0 0 2px #fff; }
+.rchip.killer { border-color: rgba(255,209,102,.7); }
+.rchip.killer .rnum { box-shadow: 0 0 0 2px #ffd166; }
+.rchip.dead { opacity: .45; }
+.rchip.dead .rname { text-decoration: line-through; }
+
+/* Цифры номеров игроков (Outfit Black, SIL OFL 1.1, только 0-9) */
+@font-face { font-family: 'DIQNum'; font-weight: 900; src: url(data:font/woff;base64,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) format('woff'); }
+
+
+/* --- разбор смерти: сначала текст, под ним широкий радар ------------------ */
+.death-layout { display: grid; gap: 18px; }
+.death-text { min-width: 0; }
+.death-radar-wrap { min-width: 0; }
+.death-radar-wrap .radar-box { max-width: min(980px, 72vh); margin-inline: auto; }
+@media (max-width: 820px) {
+  .radar-wide, .death-radar-wrap .radar-box { max-width: 100%; }
+}
+
+/* --- тренажёр позиций ------------------------------------------------------ */
+.quiz-bar {
+  display: grid; gap: 10px; padding: 12px 14px;
+  border-top: 1px solid var(--border); background: var(--surface-1);
+}
+.quiz-bar[hidden] { display: none !important; }
+.quiz-q { font-weight: 700; font-size: 15px; }
+.quiz-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz-opt { font-size: 13px; padding: 8px 12px; }
+.quiz-opt.ok { border-color: var(--good); color: var(--good); }
+.quiz-opt.bad { border-color: var(--bad); color: var(--bad); }
+.quiz-score {
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+  font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+
+/* --- урок: теория и практика ---------------------------------------------- */
+.lessons { display: grid; gap: 16px; }
+.lesson {
+  background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 18px 20px;
+}
+.lesson-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 14px; }
+.lesson-no {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 14px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.lesson-head h3 { font-size: 19px; margin: 0 0 3px; }
+.lesson-why { font-size: 13px; color: var(--ink-3); }
+.lesson-body { display: grid; gap: 18px; grid-template-columns: 1fr 1fr; align-items: start; }
+@media (max-width: 860px) { .lesson-body { grid-template-columns: 1fr; } }
+.lesson-part h4 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 8px; }
+.lesson-part p { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); max-width: 62ch; }
+.drill { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; }
+.drill li { font-size: 14px; color: var(--ink-2); }
+.drill label { display: flex; gap: 9px; align-items: flex-start; cursor: pointer; }
+.drill input { margin-top: 3px; accent-color: var(--accent); flex: none; }
+.drill li.done { color: var(--ink-3); }
+.drill li.done span { text-decoration: line-through; }
+.lesson-check {
+  font-size: 13px; color: var(--ink-2); padding: 10px 12px;
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+}
+
+/* --- статистика матча в стиле HLTV ------------------------------------------ */
+.hl-card { display: grid; grid-template-columns: 280px minmax(0, 1fr); background: #2a303a; border-radius: 4px;
+  overflow: hidden; font-family: Roboto, "Helvetica Neue", Arial, sans-serif; color: #fff; }
+.hl-player { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  min-height: 460px; padding: 16px; background: linear-gradient(180deg, #3b4553 0%, #29333d 100%);
+  box-shadow: inset -1px 0 0 rgba(255,255,255,.12), inset -6px 0 0 #232931, inset -7px 0 0 rgba(255,255,255,.08); }
+.hl-photo { position: absolute; inset: 24px 0 150px; overflow: hidden;
+  background: radial-gradient(55% 50% at 50% 45%, rgba(93,112,136,.45), transparent 70%); }
+.hl-photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hl-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(41,51,61,0) 60%, #29333d 100%); }
+.hl-ini { font: 700 64px Roboto, Arial, sans-serif; fill: rgba(255,255,255,.14); letter-spacing: -1px; }
+.hl-badges { position: absolute; top: 16px; left: 16px; z-index: 2; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.hl-place { background: #47586f; color: #fff; font-weight: 700; font-size: 16px; padding: 4px 8px; border-radius: 3px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.hl-roleic { width: 36px; height: 36px; color: #fff; opacity: .9; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+.hl-roleic svg { width: 100%; height: 100%; }
+.hl-pname { position: relative; font-size: 40px; font-weight: 700; line-height: 1.1; text-align: center; overflow-wrap: anywhere;
+  text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+.hl-psub { position: relative; font-size: 15px; color: #dfe3e8; margin-top: 6px; text-align: center; }
+.hl-pbtn { position: relative; margin-top: 12px; background: #47586f; color: #fff; font-size: 17px; padding: 6px 12px; border-radius: 4px 4px 0 0; }
+.hl-main { position: relative; padding: 0 24px 20px; min-width: 0;
+  background: radial-gradient(40% 45% at 18% 26%, rgba(233,166,62,.07), transparent 70%),
+              radial-gradient(40% 45% at 82% 26%, rgba(74,134,200,.08), transparent 70%),
+              linear-gradient(180deg, #2c333d, #252b33); }
+.hl-main::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.025) 50%, transparent 60%); }
+.hl-meta { display: flex; justify-content: flex-end; gap: 24px; width: max-content; margin: 0 -24px 0 auto; padding: 8px 16px;
+  font-size: 14px; color: #e6e8eb; background: #343b45; border-radius: 0 0 0 6px; }
+.hl-top { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; height: 120px; margin: 24px 0 28px; }
+.hl-side { display: flex; flex-direction: column; justify-content: center; height: 80px; }
+.hl-side.t { align-items: flex-end; padding-right: 128px; background: linear-gradient(90deg, rgba(233,166,62,0) 0%, rgba(233,166,62,.28)); }
+.hl-side.ct { align-items: flex-start; padding-left: 128px; background: linear-gradient(270deg, rgba(74,134,200,0) 0%, rgba(74,134,200,.28)); }
+.hl-side b { font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.hl-side span { font-size: 18px; margin-top: 4px; }
+.hl-side.t b { color: #e4a73b; } .hl-side.t span { color: #c9933a; }
+.hl-side.ct b { color: #4a86c8; } .hl-side.ct span { color: #4278b3; }
+.hl-gauge { position: absolute; left: 50%; top: 50%; width: 220px; transform: translate(-50%, -54%); }
+.hl-gauge svg { display: block; width: 100%; overflow: visible; }
+.hl-disk { fill: #2a313b; }
+.hl-arc { filter: drop-shadow(0 0 5px currentColor); }
+.hl-arc.good { stroke: #51b039; color: rgba(81,176,57,.55); } .hl-arc.okay { stroke: #dbb03d; color: rgba(219,176,61,.55); } .hl-arc.bad { stroke: #d9534f; color: rgba(217,83,79,.55); }
+.hl-gtxt { position: absolute; left: 0; right: 0; top: 34px; display: flex; flex-direction: column; align-items: center; }
+.hl-vd2 { font-size: 15px; }
+.hl-gtxt b { font-size: 46px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 0 18px rgba(255,255,255,.12); }
+.hl-glbl { font-size: 16px; color: #a9b6c8; }
+.hl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 28px; }
+.hl-stat { text-align: center; min-width: 0; }
+.hl-num { font-size: 40px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.hl-num small { font-size: 20px; font-weight: 400; color: #c3ccd8; margin-left: 4px; }
+.hl-lbl { font-size: 17px; color: #a9b6c8; }
+.hl-num.na { color: #6f7a88; }
+.hl-barwrap { position: relative; padding-bottom: 18px; margin-top: 6px; }
+.hl-bar { position: relative; display: flex; height: 4px; }
+.hl-seg { flex: 1; height: 100%; }
+.hl-seg.s0 { background: #3e454e; } .hl-seg.s1 { background: #4e555e; } .hl-seg.s2 { background: #3e454e; }
+.hl-seg.on.good { background: #51b039; box-shadow: 0 0 6px rgba(81,176,57,.7); }
+.hl-seg.on.okay { background: #dbb03d; box-shadow: 0 0 6px rgba(219,176,61,.7); }
+.hl-seg.on.bad { background: #d9534f; box-shadow: 0 0 6px rgba(217,83,79,.7); }
+.hl-tick { position: absolute; top: -7px; width: 2px; height: 18px; margin-left: -1px; background: #e8ecef; box-shadow: 0 0 4px rgba(255,255,255,.5); }
+.hl-vd { position: absolute; top: 9px; font-size: 14px; }
+.hl-vd.good, .hl-vd2.good { color: #51b039; } .hl-vd.okay, .hl-vd2.okay { color: #dbb03d; } .hl-vd.bad, .hl-vd2.bad { color: #d9534f; }
+.hl-extra { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin: 28px -24px -20px; background: #20262c; border-top: 1px solid #1a1f24; }
+.hl-x { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 6px; border-left: 1px solid #2c333c; min-width: 0; }
+.hl-x:first-child { border-left: 0; }
+.hl-x b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hl-x span { font-size: 13px; color: #a9b6c8; margin-top: 2px; }
+.hl-x small { font-size: 12px; color: #7d8896; margin-top: 2px; }
+@media (max-width: 760px) {
+  .hl-card { grid-template-columns: 1fr; }
+  .hl-player { min-height: 0; padding: 20px 16px 0; box-shadow: inset 0 -1px 0 rgba(255,255,255,.1); }
+  .hl-photo { position: relative; inset: auto; width: 100%; height: 150px; margin: -4px 0 -24px; }
+  .hl-pname { font-size: 30px; }
+  .hl-main { padding: 0 16px 16px; }
+  .hl-meta { margin: 0 -16px 0 auto; gap: 12px; font-size: 12px; padding: 6px 12px; }
+  .hl-top { height: 96px; margin: 16px 0 20px; }
+  .hl-side { height: 64px; } .hl-side.t { padding-right: 90px; } .hl-side.ct { padding-left: 90px; }
+  .hl-gauge { width: 160px; } .hl-gtxt { top: 24px; } .hl-gtxt b { font-size: 32px; } .hl-vd2 { font-size: 12px; } .hl-glbl { font-size: 12px; }
+  .hl-side b { font-size: 24px; } .hl-side span { font-size: 13px; }
+  .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
+  .hl-num { font-size: 30px; } .hl-num small { font-size: 16px; } .hl-lbl { font-size: 14px; } .hl-vd { font-size: 12px; }
+  .hl-extra { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px -16px -16px; }
+  .hl-x:nth-child(4) { border-left: 0; } .hl-x:nth-child(n+4) { border-top: 1px solid #2c333c; }
+}
+
+/* появление блока */
+@keyframes hlArc { from { stroke-dashoffset: var(--L); } }
+@keyframes hlGrow { from { transform: scaleX(0); } }
+@keyframes hlFade { from { opacity: 0; transform: translateY(4px); } }
+.hl-anim .hl-arc { animation: hlArc 1s cubic-bezier(.2,.75,.2,1) both; }
+.hl-anim .hl-seg.on { animation: hlGrow .7s .2s cubic-bezier(.2,.75,.2,1) both; transform-origin: left; }
+.hl-anim .hl-tick, .hl-anim .hl-vd, .hl-anim .hl-vd2 { animation: hlFade .4s .6s ease-out both; }
+.hl-anim .hl-side { animation: hlFade .5s .1s ease-out both; }
+.hl-x { transition: background-color .15s; } .hl-x:hover { background: #252b32; }

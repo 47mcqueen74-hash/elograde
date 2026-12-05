@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: elograde
+    runtime: node
+    rootDir: app
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_STEAM_ID
+        sync: false
+      - key: STEAM_API_KEY
+        sync: false
+      - key: FACEIT_API_KEY
+        sync: false

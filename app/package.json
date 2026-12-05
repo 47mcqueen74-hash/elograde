@@ -1,0 +1,19 @@
+{
+  "name": "elograde",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ELOGRADE — поиск тиммейтов, команд, праков и турниров CS2 — мини-приложение в Telegram",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
+  }
+}

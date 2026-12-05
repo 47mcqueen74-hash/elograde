@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Разбор демо</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  html, body { height: auto !important; min-height: 0 !important; }
+  body { background: var(--bg); }
+  .stage { padding-block: 8px 40px; }
+  .hero-tight { padding-block: 44px 8px; }
+  .hero-tight h1 { font-size: clamp(30px, 5vw, 46px); text-wrap: balance; max-width: 18ch; margin: 0 0 14px; }
+  .hero-tight .hero-lead { max-width: 62ch; }
+  .picker { display: grid; gap: 14px; margin-top: 26px; }
+  .dropzone { cursor: pointer; }
+  .dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+  .path-hint { font-size: 13px; color: var(--muted, #9aa3b2); max-width: 70ch; }
+  .path-hint code { background: color-mix(in oklab, var(--bg) 70%, #fff 6%); padding: 1px 6px; border-radius: 5px; font-size: 12.5px; }
+  .row-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .privacy { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; }
+  .file-chip { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; }
+  #report-out { margin-top: 8px; }
+  .back-link { background: none; border: 0; color: var(--accent); cursor: pointer; font: inherit; padding: 0; }
+  .ptable tr { cursor: pointer; }
+  .ptable tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* --- оформление под ELOGRADE --- */
+  :root { --bg:#111113; --accent:#7f8bf3; --accent-ink:#ffffff; --accent-soft:#7f8bf31f; }
+  .topbar, .footer, #pricing { display: none !important; }
+  .wrap { padding-left: 0; padding-right: 0; }
+  .hero-tight { padding: 0 !important; margin: 0; }
+  .hero-tight .hero-lead { margin: 0; max-width: none; font-size: 16px; line-height: 1.5; }
+  .picker { margin-top: 0; }
+  .hero-tight .picker, .hero-tight .hero-lead { padding-left: 0; padding-right: 0; }
+  .hero-tight h1 { font-size: clamp(26px, 7vw, 38px); }
+</style>
+</head><body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#" id="home-link"><span class="brand-mark">IQ</span> DemoIQ</a>
+    <nav class="topnav"><a href="#pricing">Тарифы</a></nav>
+    <div class="topbar-right"><span class="tag" id="free-tag">1 бесплатный разбор</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. выбор демки -->
+  <section id="stage-pick">
+    <div class="wrap hero-tight">
+      <div class="picker">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Выбрать файл демки">
+          <h3>Перетащи файл .dem сюда</h3>
+          <p>или нажми, чтобы выбрать · .dem и .dem.bz2</p>
+          <input type="file" id="file-input" accept=".dem,.bz2,.dem.bz2" hidden>
+        </div>
+        <div class="row-actions">
+          <button class="btn btn-ghost" id="sample-btn">Открыть пример разбора</button>
+        </div>
+        <div id="pick-error" class="banner banner-bad" hidden>
+          <span class="banner-icon">✕</span><div id="pick-error-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. разбор файла -->
+  <section id="stage-parse" class="wrap stage" hidden>
+    <h1 style="font-size:30px">Разбираю демку</h1>
+    <p class="section-sub">Читаю события матча, позиции игроков, гранаты и выстрелы.</p>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+        <div class="spinner"></div>
+        <b id="parse-text">Открываю файл</b>
+        <span class="muted num" id="parse-pct" style="margin-left:auto">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="parse-fill"></div></div>
+      <p class="small muted file-chip" style="margin:14px 0 0" id="parse-file"></p>
+    </div>
+  </section>
+
+  <!-- 3. выбор игрока и роли -->
+  <section id="stage-choose" class="wrap stage" hidden>
+    <button class="back-link small" data-back>← Другая демка</button>
+    <h1 style="font-size:30px;margin-top:10px">Кого разбираем?</h1>
+    <p class="section-sub" id="match-sub"></p>
+    <div id="match-warnings"></div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-head"><h3>Игроки матча</h3><span class="muted">Нажми на строку, чтобы выбрать</span></div>
+      <div style="overflow-x:auto">
+        <table class="ptable">
+          <thead><tr><th>Игрок</th><th>K</th><th>D</th><th>A</th><th>ADR</th><th>KAST</th><th>Рейтинг</th></tr></thead>
+          <tbody id="players-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-head"><h3>Какая у тебя была роль?</h3><span class="muted">Если не уверен, «Как получится»</span></div>
+      <p class="small muted" style="margin-top:-6px;margin-bottom:14px">
+        Роль также определяется по данным матча. Если она не совпадёт с твоей,
+        это будет видно в отчёте.
+      </p>
+      <div class="role-grid" id="role-grid"></div>
+    </div>
+    <button class="btn btn-primary btn-lg" id="start-btn" disabled>Выбери игрока</button>
+  </section>
+
+  <!-- 4. отчёт -->
+  <section id="stage-report" class="wrap stage" hidden>
+    <button class="back-link small" data-back>← Разобрать другую демку</button>
+    <div id="report-note"></div>
+    <div id="report-out"></div>
+  </section>
+
+  <!-- тарифы (скрыты в ELOGRADE) -->
+  <section class="wrap section" id="pricing">
+    <h2>Тарифы</h2>
+    <p class="section-sub">Первый разбор бесплатный и полный. Дальше по подписке.</p>
+    <div class="plans" id="plans"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <span>DemoIQ, разбор демок CS2</span><span class="dim">·</span>
+    <span class="dim">Радары карт из игры. Не связано с Valve Corporation</span>
+  </div>
+</footer>
+
+<script src="js/bunzip.js"></script>
+<script src="js/diq-parser.js"></script>
+<script src="js/diq-analysis.js"></script>
+<script src="js/radar.js"></script>
+<script src="js/report.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const STAGES = ['stage-pick', 'stage-parse', 'stage-choose', 'stage-report'];
+  let match = null, selected = null, role = 'auto', usedFree = false;
+
+  function show(id) {
+    STAGES.forEach((s) => { $(s).hidden = s !== id; });
+    try { parent.postMessage({ diqTop: true }, '*'); } catch (e) {}
+  }
+  function fail(msg) {
+    show('stage-pick');
+    $('pick-error-text').textContent = msg;
+    $('pick-error').hidden = false;
+  }
+  document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => {
+    $('file-input').value = '';
+    show('stage-pick');
+  }));
+  $('home-link').addEventListener('click', (e) => { e.preventDefault(); show('stage-pick'); });
+
+  // --- тарифы (скрыты, оставлены для совместимости) ---------------------
+  const PLANS = [
+    { name: 'Пробный', tagline: 'Один матч', price: 0, features: ['1 разбор', 'Полный отчёт', 'Радар матча', 'Разбор каждой смерти'], cta: 'Начать бесплатно' },
+    { name: 'Pro', tagline: 'Для одного игрока', price: 490, period: '/мес', hl: true, features: ['Неограниченные разборы', 'История прогресса по матчам', 'Сравнение с прошлыми играми', 'Разбор по конкретной карте', 'Тренировочный план на неделю', 'Экспорт клипов смертей'], cta: 'Оформить Pro' },
+    { name: 'Команда', tagline: 'На пять игроков', price: 1990, period: '/мес', features: ['Всё из Pro на 5 аккаунтов', 'Командные раскиды утилиты', 'Разбор раундов целиком', 'Отчёт для тренера', 'Приоритетная очередь разбора'], cta: 'Связаться' },
+  ];
+  $('plans').innerHTML = PLANS.map((p) => `
+    <div class="plan ${p.hl ? 'highlight' : ''}">
+      <div class="plan-name">${p.name}</div>
+      <div class="plan-tagline">${p.tagline}</div>
+      <div class="plan-price">${p.price ? `${p.price} ₽<small>${p.period}</small>` : 'Бесплатно'}</div>
+      <ul>${p.features.map((f) => `<li>${f}</li>`).join('')}</ul>
+      <a class="btn ${p.hl ? 'btn-primary' : 'btn-ghost'}" href="#stage-pick" data-plan>${p.cta}</a>
+    </div>`).join('');
+  document.querySelectorAll('[data-plan]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show('stage-pick'); }));
+
+  // --- роли -------------------------------------------------------------
+  $('role-grid').innerHTML = DIQAnalysis.ROLES.map((r) =>
+    `<button class="role ${r.value === 'auto' ? 'selected' : ''}" data-role="${r.value}"><b>${esc(r.label)}</b><span>${esc(r.desc)}</span></button>`).join('');
+  $('role-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('.role'); if (!b) return;
+    document.querySelectorAll('#role-grid .role').forEach((x) => x.classList.remove('selected'));
+    b.classList.add('selected'); role = b.dataset.role;
+  });
+
+  // --- выбор файла ------------------------------------------------------
+  const dz = $('dropzone'), input = $('file-input');
+  dz.addEventListener('click', () => input.click());
+  dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag'); if (e.dataTransfer.files[0]) run(e.dataTransfer.files[0]); });
+  input.addEventListener('change', () => { if (input.files[0]) run(input.files[0]); });
+
+  function setProgress(p, text) {
+    const v = Math.max(0, Math.min(100, Math.round(p)));
+    $('parse-fill').style.width = v + '%';
+    $('parse-pct').textContent = v + '%';
+    if (text) $('parse-text').textContent = text;
+  }
+
+  async function run(file) {
+    $('pick-error').hidden = true;
+    if (!/\.dem(\.bz2)?$/i.test(file.name) && !/\.bz2$/i.test(file.name)) {
+      return fail('Нужен файл .dem или архив .dem.bz2. Демка матча скачивается из истории матчей в самой игре.');
+    }
+    show('stage-parse');
+    $('parse-file').textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} МБ`;
+    setProgress(1, 'Читаю файл с диска');
+    let buf;
+    try { buf = new Uint8Array(await file.arrayBuffer()); }
+    catch (e) { return fail('Браузер не смог прочитать файл. Проверь, что он не открыт в другой программе, и выбери его ещё раз.'); }
+
+    // Демки из истории матчей скачиваются архивом .dem.bz2, распаковываем сами
+    if (DIQBunzip.isBzip2(buf)) {
+      setProgress(1, 'Распаковываю архив');
+      try {
+        buf = await DIQBunzip.decompressAsync(buf, {
+          onProgress: (pct) => setProgress(1 + pct * 0.34, 'Распаковываю архив'),
+        });
+      } catch (e) {
+        return fail('Не получилось распаковать архив: ' + (e && e.message ? e.message : 'неизвестная ошибка'));
+      }
+      setProgress(35, 'Открываю демку');
+    }
+
+    if (!DIQParser.isDemo(buf)) return fail('Это не демка CS2: в начале файла нет подписи PBDEMS2. Демки CS:GO и повреждённые файлы не подходят.');
+    try {
+      match = await DIQParser.buildMatch(buf, { tickStride: 4, onProgress: setProgress });
+    } catch (e) {
+      console.error(e);
+      const why = (e && e.message ? e.message : 'неизвестная ошибка').replace(/[.\s]+$/, '');
+      return fail('Не получилось разобрать демку: ' + why + '.');
+    }
+    buf = null;
+    if (!match.players || !Object.keys(match.players).length) return fail('В демке нет игроков. Возможно, файл повреждён или это не матч.');
+    choose();
+  }
+
+  // --- выбор игрока -----------------------------------------------------
+  function choose() {
+    const data = DIQAnalysis.listPlayers(match);
+    const m = data.match || {};
+    $('match-sub').textContent = `${m.map || ''} · ${m.rounds || 0} раундов · ${Math.round((m.duration_seconds || 0) / 60)} минут`;
+    const warn = $('match-warnings');
+    warn.innerHTML = '';
+    if (!m.has_positions) {
+      warn.innerHTML = `<div class="banner banner-bad" style="margin-bottom:20px"><span class="banner-icon">!</span><div><b>В этой демке нет позиций игроков.</b> Радара и части выводов не будет.</div></div>`;
+    } else if ((m.warnings || []).length) {
+      warn.innerHTML = `<div class="banner" style="margin-bottom:20px"><span class="banner-icon">ℹ</span><div>${m.warnings.map((w) => `<div>${esc(w)}</div>`).join('')}</div></div>`;
+    }
+    const tb = $('players-body'); tb.innerHTML = '';
+    selected = null;
+    const btn = $('start-btn'); btn.disabled = true; btn.textContent = 'Выбери игрока';
+    for (const p of data.players) {
+      const tr = document.createElement('tr');
+      tr.tabIndex = 0;
+      tr.innerHTML = `<td><div class="pname"><span class="side-dot ${p.start_team === 3 ? 'ct' : 't'}"></span>${esc(p.name)}</div></td>
+        <td>${p.kills}</td><td>${p.deaths}</td><td>${p.assists}</td><td>${p.adr.toFixed(1)}</td>
+        <td>${p.kast != null ? p.kast.toFixed(0) + '%' : '—'}</td><td><b>${p.rating != null ? p.rating.toFixed(2) : '—'}</b></td>`;
+      const pick = () => {
+        tb.querySelectorAll('tr').forEach((x) => x.classList.remove('selected'));
+        tr.classList.add('selected'); selected = p.steamid;
+        btn.disabled = false; btn.textContent = `Разобрать игру ${p.name}`;
+      };
+      tr.addEventListener('click', pick);
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); });
+      tb.appendChild(tr);
+    }
+    show('stage-choose');
+  }
+
+  $('start-btn').addEventListener('click', () => {
+    if (!selected) return;
+    const btn = $('start-btn'); btn.disabled = true; btn.textContent = 'Собираю разбор';
+    setTimeout(() => {
+      let rep;
+      try { rep = DIQAnalysis.buildReport(match, selected, role, !usedFree); }
+      catch (e) { console.error(e); btn.disabled = false; btn.textContent = 'Попробовать ещё раз'; return fail('Не получилось собрать разбор: ' + e.message); }
+      usedFree = true;
+      $('free-tag').textContent = 'Бесплатный разбор использован';
+      openReport(rep, '');
+    }, 30);
+  });
+
+  // --- отчёт ------------------------------------------------------------
+  function openReport(rep, note) {
+    $('report-note').innerHTML = note;
+    const out = $('report-out'); out.innerHTML = '';
+    show('stage-report');
+    DemoReport.mount(out, rep, { radarBase: 'radars/', subscribed: false, pricingUrl: '#pricing' });
+  }
+
+  $('sample-btn').addEventListener('click', () => {
+    const btn = $('sample-btn');
+    const go = () => openReport(window.DIQ_SAMPLE,
+      `<div class="banner" style="margin:14px 0 4px"><span class="banner-icon">ℹ</span><div>Это пример на реальном матче. Чтобы разобрать свою игру, загрузи свою демку.</div></div>`);
+    if (window.DIQ_SAMPLE) return go();
+    btn.disabled = true; btn.textContent = 'Загружаю пример';
+    const s = document.createElement('script');
+    s.src = 'js/sample.js';
+    s.onload = () => { btn.disabled = false; btn.textContent = 'Открыть пример разбора'; go(); };
+    s.onerror = () => { btn.disabled = false; btn.textContent = 'Открыть пример разбора'; fail('Пример не загрузился. Обнови страницу.'); };
+    document.head.appendChild(s);
+  });
+
+  // --- высота для встраивания в ELOGRADE --------------------------------
+  let lastH = 0;
+  function report() {
+    const h = Math.ceil(document.body.getBoundingClientRect().height);
+    if (h !== lastH) { lastH = h; try { parent.postMessage({ diqH: h }, '*'); } catch (e) {} }
+  }
+  try { new ResizeObserver(report).observe(document.body); } catch (e) { setInterval(report, 500); }
+  window.addEventListener('load', report);
+})();
+</script>
+
+</body></html>
