@@ -356,6 +356,10 @@ if(TGW){
   try{TGW.ready();TGW.expand();TGW.setHeaderColor('#111113');TGW.setBackgroundColor('#111113');TGW.setBottomBarColor&&TGW.setBottomBarColor('#16161a');TGW.disableVerticalSwipes&&TGW.disableVerticalSwipes()}catch(e){}
   document.documentElement.classList.add('in-tg');
 }
+/* привязка Telegram + разрешение боту писать (иначе приглашения в команду не дойдут) */
+function tgLink(){const send=()=>fetch('api/me/tg',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:TGW.initData})}).catch(()=>{});
+ send();const u=TGW.initDataUnsafe&&TGW.initDataUnsafe.user;
+ if(u&&u.allows_write_to_pm===false&&TGW.requestWriteAccess){try{TGW.requestWriteAccess(ok=>{if(ok)send()})}catch(e){}}}
 /* обязательная подписка на канал (только внутри Telegram) */
 async function subCheck(fresh){if(!TGW)return true;try{const r=await fetch('api/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:TGW.initData,fresh:!!fresh})});if(!r.ok)return true;const j=await r.json();if(j.ok){subHide();return true}subShow(j.url||'https://t.me/elograde',j.chat||'@elograde');return false}catch(e){return true}}
 function subHide(){const o=document.getElementById('subGate');if(o)o.remove()}
@@ -453,7 +457,7 @@ let SERVER=false,ME=null;
 async function loadAll(){try{const r=await fetch('api/all',{credentials:'same-origin'});if(r.ok){const j=await r.json();for(const k of Object.keys(DATA))DATA[k]=Array.isArray(j[k])?j[k].map(d=>cleanDoc(k,d)):[];render(true)}}catch(e){}}
 async function initData(){
   try{const r=await fetch('api/me',{credentials:'same-origin'});
-    if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();SERVER=true;ME=j.user||null;me=ME?ME.id:null;if(ME&&TGW&&TGW.initData)fetch('api/me/tg',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:TGW.initData})}).catch(()=>{});await loadAll();if(ME&&ME.needNick)openNick(true);render(true);setInterval(loadAll,30000);return}}catch(e){}
+    if(r.ok&&(r.headers.get('content-type')||'').includes('json')){const j=await r.json();SERVER=true;ME=j.user||null;me=ME?ME.id:null;if(ME&&TGW&&TGW.initData)tgLink();await loadAll();if(ME&&ME.needNick)openNick(true);render(true);setInterval(loadAll,30000);return}}catch(e){}
   let timer=setTimeout(()=>goLocal(),10000);
   try{
     const c=window.claude;
@@ -1457,7 +1461,7 @@ document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches
 const myEid=()=>me?eloId(me):'';
 const sqAns=(eid,cap)=>{const r=DATA.sqans.find(x=>x.eid===eid);return r&&r.a?r.a[cap]:undefined};
 const myInvites=()=>{const e=myEid();if(!e)return[];return DATA.squads.filter(q=>q._id!==me&&[...(q.players||[]),...(q.subs||[]),...(q.coach?[q.coach]:[])].some(p=>p&&p.eid===e))};
-function invitesBar(){return ''; /* согласие на приглашение даётся только в боте */
+function invitesBar(){ /* приглашение видно и в приложении, и приходит в бота */
   const e=myEid();const list=myInvites().filter(q=>!sqAns(e,q._id));if(!list.length)return'';
   return list.map(q=>`<div class="card sqinv">${q.logo?`<img class="lg" src="${q.logo}" alt="">`:''}<div class="t"><b>${q.coach&&q.coach.eid===e?'Тебя зовут тренером в команду':'Тебя добавили в команду'} «${esc(q.name||'')}»</b><span>Капитан: ${esc(((q.players||[])[0]||{}).nick||'')}. ${q.coach&&q.coach.eid===e?'Согласен тренировать команду?':'Согласен играть в этом составе?'}</span></div><div class="ragrow"><button type="button" class="rag dk" data-sqa="${esc(q._id)}" data-v="no">Отказаться</button><button type="button" class="rag" data-sqa="${esc(q._id)}" data-v="yes">Согласен</button></div></div>`).join('');
 }
