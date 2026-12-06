@@ -536,6 +536,7 @@ function render(soft){
   injectTest();
   const app=document.getElementById('app');
   if(soft&&document.activeElement&&app.contains(document.activeElement)&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&S.tab==='create'){updateCounts();return}
+  if(soft&&S.view==='squad'&&window.SQDIRTY)return;
   if(soft&&S.view==='team'){const a=document.activeElement;if(a&&a.id==='tcIn'&&a.value)return}
   const y=window.scrollY;
   if(S.view!=='search'&&S.q)S.q='';
@@ -862,7 +863,7 @@ const SOON=new Set(['study','smokes','demo']); /* разделы «Скоро»:
 const soonView=t=>`<div class="back"><h2 class="H">${t}</h2></div><div class="card form empty">${snow(1)}<div class="H">Скоро</div><p>Раздел в разработке</p></div>`;
 const VIEWS={team:()=>teamView(),home:()=>home(),search:()=>searchView(),study:()=>SOON.has('study')?soonView('Учёба'):studyView(),smokes:()=>SOON.has('smokes')?soonView('Учёба'):smokesView(),demo:()=>SOON.has('demo')?soonView('Разбор демо'):demoView(),profile:()=>SOON.has('profile')?soonView('Профиль'):profileView2(),squad:()=>squadView(),tour:()=>tourView()};
 const myDoc=col=>DATA[col].find(x=>x._id===me)||null;
-function go(v,extra){Object.assign(S,{view:v,tab:'find',fopen:false},extra||{});window.scrollTo(0,0);render()}
+function go(v,extra){window.SQDIRTY=false;Object.assign(S,{view:v,tab:'find',fopen:false},extra||{});window.scrollTo(0,0);render()}
 const PREF={get(k,d){try{const v=localStorage.getItem('elg_'+k);return v==null?d:v==='1'}catch(e){return d}},set(k,v){try{localStorage.setItem('elg_'+k,v?'1':'0')}catch(e){}}};
 function applyPrefs(){document.body.classList.toggle('noanim',!PREF.get('anim',true));document.body.classList.toggle('nosnow',!PREF.get('snow',true))}
 const needLogin=()=>{if(SERVER&&!ME){toast('Сначала войди через Steam');return true}return false};
@@ -1457,6 +1458,7 @@ async function lookEid(e){if(!SERVER||!/^\d{6}$/.test(e)||EIDC[e]!==undefined)re
   document.querySelectorAll(`[data-who="${e}"]`).forEach(w=>w.innerHTML=whoHtml(e))}
 document.addEventListener('input',e=>{const i=e.target;if(!i.matches||!i.matches('.sqid [data-f=eid]'))return;const v=i.value.replace(/\D/g,'').slice(0,6);if(i.value!==v)i.value=v;
   const w=i.parentNode.querySelector('.sqwho');w.dataset.who=v;w.innerHTML=whoHtml(v.length===6?v:'');if(v.length===6)lookEid(v)});
+document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#sqf'))window.SQDIRTY=true},true);document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#sqf'))window.SQDIRTY=true},true);
 /* приглашения в состав: игрок отвечает «согласен» или «отказываюсь» */
 const myEid=()=>me?eloId(me):'';
 const sqAns=(eid,cap)=>{const r=DATA.sqans.find(x=>x.eid===eid);return r&&r.a?r.a[cap]:undefined};
@@ -1635,7 +1637,7 @@ document.addEventListener('submit',async e=>{
   if(!name)return E('Напиши название команды');if(!logo)return E('Загрузи логотип команды');if(!players.length)return E('Заполни хотя бы капитана');
   const ids=[...players,...subs,...(coach?[coach]:[])].map(p=>p.eid);if(new Set(ids).size!==ids.length)return E('ID игроков не должны повторяться');
   const b=f.querySelector('#sqGo');b.disabled=true;
-  try{await save('squads',{name,tg:players[0].tg||'',logo,players,subs,coach,kit:null,matches:o.matches||[]});SQLOGO=null;SQKIT=null;toast('Команда сохранена');render()}catch(er){E(er.message||'Ошибка')}
+  try{await save('squads',{name,tg:players[0].tg||'',logo,players,subs,coach,kit:null,matches:o.matches||[]});SQLOGO=null;SQKIT=null;window.SQDIRTY=false;toast('Команда сохранена');render()}catch(er){E(er.message||'Ошибка')}
   b.disabled=false;
 });
 document.addEventListener('click',async e=>{

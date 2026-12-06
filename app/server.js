@@ -850,6 +850,15 @@ app.post(HOOK_PATH, express.json({ limit: '100kb' }), (req, res) => {
   res.sendStatus(200);
   if (req.body && req.body.callback_query) { onCallback(req.body.callback_query).catch(e => console.error('callback', e.message)); return; }
   const m = req.body && req.body.message;
+  const adm = m && m.from && ADMIN && (DB.users[ADMIN] || {}).tgid === m.from.id;
+  const dm = adm && /^\/delsquad\s+(\d{6})$/.exec((m.text || '').trim());
+  if (dm) {
+    const uid = uidByEid(dm[1]);
+    const ok = uid && DB.squads[uid];
+    if (ok) del('squads', uid);
+    tgApi('sendMessage', { chat_id: m.chat.id, text: ok ? `Команда игрока ${dm[1]} удалена` : `У игрока ${dm[1]} нет своей команды` }).catch(() => {});
+    return;
+  }
   if (m && m.chat && m.chat.type === 'private' && /^\/subcheck\b/.test(m.text || '')) {
     (async () => {
       const j = await tgApi('getChatMember', { chat_id: SUB_CHAT, user_id: m.from.id });
