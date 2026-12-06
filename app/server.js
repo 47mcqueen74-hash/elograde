@@ -838,5 +838,13 @@ loadDB().then(() => {
     if (!STEAM_KEY) console.log('  ! нет STEAM_API_KEY — ник и аватар из Steam не подтянутся');
     if (!FACEIT_KEY) console.log('  ! нет FACEIT_API_KEY — статистика FACEIT не подтянется');
     setupBot().catch(e => console.error('бот', e.message));
+    // Бесплатный Render засыпает через 15 минут без входящих запросов.
+    // Пока сервер работает, он сам заходит на свой публичный адрес раз в 10 минут.
+    const PUB = process.env.RENDER_EXTERNAL_URL || (process.env.KEEP_AWAKE && process.env.BASE_URL);
+    if (PUB) {
+      const ping = () => fetch(PUB.replace(/\/$/, '') + '/healthz', { headers: { 'User-Agent': 'elograde-keepalive' } }).catch(() => {});
+      setInterval(ping, 10 * 60 * 1000).unref();
+      console.log('  keep-alive: пингую', PUB, 'каждые 10 минут');
+    }
   });
 }).catch(e => { console.error('Не удалось открыть базу:', e.message); process.exit(1); });
