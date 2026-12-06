@@ -229,7 +229,14 @@ async function isSub(tgId, fresh) {
   const c = subCache.get(tgId);
   if (!fresh && c && Date.now() - c.at < 5 * 60 * 1000) return c.ok;
   const j = await tgApi('getChatMember', { chat_id: SUB_CHAT, user_id: tgId }).catch(() => ({}));
-  if (!j.ok) { if (!subBroken) { subBroken = true; console.error('  ! подписку не проверить: добавь бота админом в канал', SUB_CHAT); } return true; }
+  if (!j.ok) {
+    if (!subBroken) {
+      subBroken = true; console.error('  ! подписку не проверить:', j.description, '— добавь бота админом в канал', SUB_CHAT);
+      const at = (DB.users[ADMIN] || {}).tgid;
+      if (at) tgApi('sendMessage', { chat_id: at, text: `⚠️ Не могу проверить подписку на ${SUB_CHAT}: ${j.description || 'ошибка Telegram'}.\n\nДобавь этого бота администратором в канал ${SUB_CHAT}. Пока не добавишь, бот пускает всех без подписки.` }).catch(() => {});
+    }
+    return true;
+  }
   subBroken = false;
   const st = j.result && j.result.status;
   const ok = st === 'creator' || st === 'administrator' || st === 'member' || (st === 'restricted' && j.result.is_member);
@@ -843,6 +850,13 @@ app.post(HOOK_PATH, express.json({ limit: '100kb' }), (req, res) => {
   res.sendStatus(200);
   if (req.body && req.body.callback_query) { onCallback(req.body.callback_query).catch(e => console.error('callback', e.message)); return; }
   const m = req.body && req.body.message;
+  if (m && m.chat && m.chat.type === 'private' && /^\/subcheck\b/.test(m.text || '')) {
+    (async () => {
+      const j = await tgApi('getChatMember', { chat_id: SUB_CHAT, user_id: m.from.id });
+      tgApi('sendMessage', { chat_id: m.chat.id, text: j.ok ? `Канал ${SUB_CHAT}: бот может проверять подписку ✅\nТвой статус: ${j.result.status}` : `Канал ${SUB_CHAT}: проверка не работает ❌\n${j.description || ''}\n\nДобавь бота администратором в канал.` });
+    })().catch(() => {});
+    return;
+  }
   if (m && m.chat && m.chat.type === 'private' && /^\/start\b/.test(m.text || '')) {
     (async () => {
       if (m.from && !(await isSub(m.from.id, true))) return tgApi('sendMessage', subAsk(m.chat.id));
