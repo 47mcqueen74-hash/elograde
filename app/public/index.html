@@ -346,6 +346,7 @@ body.noanim *{animation:none!important;transition:none!important}
 #authSlot .pill.steam svg{width:15px;height:15px}
 #authSlot .btn{padding:7px 12px;font-size:13px;gap:6px}
 #authSlot .btn svg{width:15px;height:15px}
+#subGate{position:fixed;inset:0;z-index:9999;background:rgba(10,10,14,.96);display:flex;align-items:center;justify-content:center;padding:24px}#subGate .sgbox{max-width:360px;width:100%;text-align:center;background:#18181d;border:1px solid #2a2a33;border-radius:22px;padding:28px 22px;display:flex;flex-direction:column;gap:12px}#subGate .sgic{font-size:44px}#subGate h2{font-size:30px;margin:0}#subGate p{color:#b9bccb;margin:0 0 6px;line-height:1.45}#subGate .btn{width:100%}
 </style>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
@@ -355,6 +356,16 @@ if(TGW){
   try{TGW.ready();TGW.expand();TGW.setHeaderColor('#111113');TGW.setBackgroundColor('#111113');TGW.setBottomBarColor&&TGW.setBottomBarColor('#16161a');TGW.disableVerticalSwipes&&TGW.disableVerticalSwipes()}catch(e){}
   document.documentElement.classList.add('in-tg');
 }
+/* обязательная подписка на канал (только внутри Telegram) */
+async function subCheck(fresh){if(!TGW)return true;try{const r=await fetch('api/sub',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init:TGW.initData,fresh:!!fresh})});if(!r.ok)return true;const j=await r.json();if(j.ok){subHide();return true}subShow(j.url||'https://t.me/elograde',j.chat||'@elograde');return false}catch(e){return true}}
+function subHide(){const o=document.getElementById('subGate');if(o)o.remove()}
+function subShow(url,chat){if(document.getElementById('subGate'))return;const o=document.createElement('div');o.id='subGate';
+ o.innerHTML=`<div class="sgbox"><div class="sgic">📢</div><h2 class="H">Подпишись на канал</h2><p>Чтобы пользоваться ELOGRADE, подпишись на <b>${chat}</b> — там новости, турниры и розыгрыши.</p><button class="btn" id="sgGo">Подписаться</button><button class="btn ghost" id="sgChk">Я подписался</button></div>`;
+ document.body.appendChild(o);
+ o.querySelector('#sgGo').onclick=()=>{try{TGW.openTelegramLink(url)}catch(e){location.href=url}};
+ o.querySelector('#sgChk').onclick=async()=>{if(await subCheck(true))toast('Спасибо за подписку!');else toast('Подписка не найдена')};}
+if(TGW){subCheck();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.getElementById('subGate'))subCheck(true)})}
+
 /* Вход через Steam: сервер возвращает токен в адресе (#auth=...), храним его и шлём в каждом запросе */
 (function(){
   var K='elg_auth',T=null;

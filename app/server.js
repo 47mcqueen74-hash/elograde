@@ -219,6 +219,36 @@ app.post('/auth/logout', (req, res) => {
   req.session = null; res.json({ ok: true });
 });
 
+/* ---- обязательная подписка на канал ---- */
+const SUB_CHAT = process.env.SUB_CHANNEL || '@elograde';
+const SUB_URL = 'https://t.me/' + SUB_CHAT.replace(/^@/, '');
+const subCache = new Map();
+let subBroken = false;
+async function isSub(tgId, fresh) {
+  if (!BOT_TOKEN || !tgId) return true;
+  const c = subCache.get(tgId);
+  if (!fresh && c && Date.now() - c.at < 5 * 60 * 1000) return c.ok;
+  const j = await tgApi('getChatMember', { chat_id: SUB_CHAT, user_id: tgId }).catch(() => ({}));
+  if (!j.ok) { if (!subBroken) { subBroken = true; console.error('  ! подписку не проверить: добавь бота админом в канал', SUB_CHAT); } return true; }
+  subBroken = false;
+  const st = j.result && j.result.status;
+  const ok = st === 'creator' || st === 'administrator' || st === 'member' || (st === 'restricted' && j.result.is_member);
+  subCache.set(tgId, { ok, at: Date.now() });
+  if (subCache.size > 50000) subCache.clear();
+  return ok;
+}
+const SUB_FREE = /^\/api\/(sub|me\/tg|logout)$/;
+app.use('/api', async (req, res, next) => {
+  if (req.method === 'GET' || SUB_FREE.test(req.baseUrl + req.path)) return next();
+  const uid = who(req); const t = uid && DB.users[uid] && DB.users[uid].tgid;
+  if (t && !(await isSub(t))) return res.status(403).json({ error: 'Сначала подпишись на канал ' + SUB_CHAT, needSub: true, url: SUB_URL });
+  next();
+});
+app.post('/api/sub', limit, express.json({ limit: '10kb' }), async (req, res) => {
+  const t = tgUserFromInit(req.body && req.body.init); if (!t) return res.json({ ok: true });
+  res.json({ ok: await isSub(t.id, !!(req.body && req.body.fresh)), url: SUB_URL, chat: SUB_CHAT });
+});
+
 /* ---- API ---- */
 /* свой ник на ELOGRADE: спрашивается после входа через Steam, меняется в профиле */
 app.post('/api/me/tgname', limit, express.json({ limit: '2kb' }), (req, res) => {
@@ -631,6 +661,12 @@ async function tellCaptains(uid) {
   }
 }
 async function onCallback(q) {
+  if (q.data === 'sub|chk') {
+    const ok = await isSub(q.from && q.from.id, true);
+    await tgApi('answerCallbackQuery', { callback_query_id: q.id, text: ok ? 'Спасибо за подписку!' : 'Подписка не найдена. Подпишись и нажми ещё раз', show_alert: !ok });
+    if (ok && q.message) { await tgApi('deleteMessage', { chat_id: q.message.chat.id, message_id: q.message.message_id }).catch(() => {}); tgApi('sendMessage', appMsg(q.message.chat.id)); }
+    return;
+  }
   if (/^tr\|/.test(q.data || '')) return onResult(q);
   const m = /^sq\|([yn])\|(\d{1,40}|[A-Za-z0-9_:-]{1,40})$/.exec(q.data || '');
   const done = text => tgApi('answerCallbackQuery', { callback_query_id: q.id, text });
@@ -808,13 +844,14 @@ app.post(HOOK_PATH, express.json({ limit: '100kb' }), (req, res) => {
   if (req.body && req.body.callback_query) { onCallback(req.body.callback_query).catch(e => console.error('callback', e.message)); return; }
   const m = req.body && req.body.message;
   if (m && m.chat && m.chat.type === 'private' && /^\/start\b/.test(m.text || '')) {
-    tgApi('sendMessage', {
-      chat_id: m.chat.id,
-      text: 'ELOGRADE — тиммейты, команды, праки и турниры по CS2.',
-      reply_markup: { inline_keyboard: [[{ text: 'Открыть ELOGRADE', web_app: { url: BASE + '/' } }]] },
-    });
+    (async () => {
+      if (m.from && !(await isSub(m.from.id, true))) return tgApi('sendMessage', subAsk(m.chat.id));
+      tgApi('sendMessage', appMsg(m.chat.id));
+    })().catch(e => console.error('start', e.message));
   }
 });
+const appMsg = chat_id => ({ chat_id, text: 'ELOGRADE — тиммейты, команды, праки и турниры по CS2.', reply_markup: { inline_keyboard: [[{ text: 'Открыть ELOGRADE', web_app: { url: BASE + '/' } }]] } });
+const subAsk = chat_id => ({ chat_id, text: 'Чтобы пользоваться ELOGRADE, подпишись на наш канал ' + SUB_CHAT + ' — там новости, турниры и розыгрыши.', reply_markup: { inline_keyboard: [[{ text: '📢 Подписаться', url: SUB_URL }], [{ text: '✅ Я подписался', callback_data: 'sub|chk' }]] } });
 async function setupBot() {
   if (!BOT_TOKEN || !BASE.startsWith('https://')) return;
   await tgApi('setWebhook', { url: BASE + HOOK_PATH, secret_token: HOOK_SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
