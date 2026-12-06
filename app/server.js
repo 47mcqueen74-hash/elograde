@@ -107,7 +107,7 @@ async function steamProfile(id) {
   if (!STEAM_KEY) return {};
   const j = await getJSON(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${STEAM_KEY}&steamids=${id}`);
   const p = j && j.response && j.response.players && j.response.players[0];
-  return p ? { name: String(p.personaname || '').slice(0, 32), avatar: String(p.avatarmedium || '') } : {};
+  return p ? { name: String(p.personaname || '').slice(0, 32), avatar: String(p.avatarfull || p.avatarmedium || '') } : {};
 }
 async function faceitStats(id) {
   if (!FACEIT_KEY) return null;
@@ -158,7 +158,8 @@ function syncNick(uid) {
   }
   for (const col of ['mates', 'teams']) { const d = DB[col][uid]; if (d && d.nick != null && d.nick !== nick) put(col, uid, Object.assign({}, d, { nick })); }
 }
-const publicUser = (uid, u) => u && ({ id: uid, eid: u.eid || '', name: dname(u), nick: u.nick || '', old: isOld(u), oldTag: !!u.oldTag, avatar: /^https:\/\//.test(u.avatar || '') ? u.avatar : '', tg: u.tgu || '', needNick: !u.nick, steamName: u.sname || u.name || '', stats: u.stats || null });
+const bigAv = a => (/^https:\/\//.test(a || '') ? String(a).replace(/_medium\.jpg$/, '_full.jpg') : '');
+const publicUser = (uid, u) => u && ({ id: uid, eid: u.eid || '', name: dname(u), nick: u.nick || '', old: isOld(u), oldTag: !!u.oldTag, avatar: bigAv(u.avatar), tg: u.tgu || '', needNick: !u.nick, steamName: u.sname || u.name || '', stats: u.stats || null });
 
 /* ---------------- приложение ---------------- */
 const app = express();
@@ -561,7 +562,7 @@ app.get('/api/find', limit, (req, res) => {
   for (const u of Object.values(DB.users)) {
     if (!u || !u.nick || !u.eid) continue;
     if ((id && u.eid === id) || (!/^\d+$/.test(q) && u.nick.toLowerCase().includes(q)) || (/^\d+$/.test(q) && u.eid.includes(q))) {
-      out.push({ eid: u.eid, name: dname(u), old: isOld(u), avatar: /^https:\/\//.test(u.avatar || '') ? u.avatar : '' });
+      out.push({ eid: u.eid, name: dname(u), old: isOld(u), avatar: bigAv(u.avatar) });
       if (out.length >= 20) break;
     }
   }
@@ -573,7 +574,7 @@ app.get('/api/eid/:eid', limit, (req, res) => {
   const eid = String(req.params.eid || ''); if (!/^\d{6}$/.test(eid)) return res.status(400).json({ error: 'bad' });
   const uid = uidByEid(eid); if (!uid) return res.status(404).json({ error: 'Игрок с таким ID не найден' });
   const u = DB.users[uid];
-  res.json({ eid, name: dname(u) || 'Игрок', old: isOld(u), avatar: /^https:\/\//.test(u.avatar || '') ? u.avatar : '', tg: u.tgu || '', steam: /^\d{17}$/.test(uid) ? `https://steamcommunity.com/profiles/${uid}/` : '' });
+  res.json({ eid, name: dname(u) || 'Игрок', old: isOld(u), avatar: bigAv(u.avatar), tg: u.tgu || '', steam: /^\d{17}$/.test(uid) ? `https://steamcommunity.com/profiles/${uid}/` : '' });
 });
 app.post('/api/me/tg', limit, express.json({ limit: '10kb' }), (req, res) => {
   const uid = who(req); if (!uid) return res.status(401).json({ error: NEED });
