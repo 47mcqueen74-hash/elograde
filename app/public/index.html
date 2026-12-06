@@ -685,7 +685,7 @@ function createForm(k){
     ${descf('Правила, сервер, трансляция')}`;
   }
   return `<form class="card form" id="cf">${snow(1)}${body}<div class="err" id="ferr"></div>
-  <div class="ragrow">${o.ts?'<button type="button" class="rag dk" id="del">Удалить</button>':'<button type="button" class="rag dk" data-tab="find">Отмена</button>'}<button class="rag" type="submit">${o.ts?'Обновить':'Опубликовать'}</button></div>${k==='tours'?'<button type="button" class="ttbtn" id="tourTest">Тест: все команды набраны</button><div class="hint" style="text-align:center">Соберёт сетку с выдуманными командами по этим настройкам. Ничего не публикуется</div>':''}</form>`;
+  <div class="ragrow">${o.ts?'<button type="button" class="rag dk" id="del">Удалить</button>':'<button type="button" class="rag dk" data-tab="find">Отмена</button>'}<button class="rag" type="submit">${o.ts?'Обновить':'Опубликовать'}</button></div></form>`;
 }
 function findView(k){
   const F=S.filt[k]||(S.filt[k]={});let fb='';
@@ -1466,7 +1466,6 @@ function squadView(){
     return `<div class="sqp" data-row="${k}${i}"><div class="lbl2"><span>${t}</span>${st(p)}${opt?'<i>необязательно</i>':''}</div>
     <div class="sqid"><input class="in" data-f="eid" inputmode="numeric" maxlength="6" value="${esc(v)}" placeholder="ID на ELOGRADE" ${lock?'readonly':''}><div class="sqwho" data-who="${esc(v)}">${whoHtml(v)}</div></div></div>`};
   return head+`<div class="card form sqme"><span>Твой ID на ELOGRADE</span><button type="button" class="btn sm ghost" id="sqCopy" data-id="${myId}">${myId}</button></div>
-  <button type="button" class="btn ghost" id="sqTest" style="width:100%;margin-bottom:12px">Тест: команда уже создана</button>
   <form class="card form" id="sqf" novalidate>
    
    <div class="f"><label>Название команды</label><input class="in" id="sqName" maxlength="24" value="${esc(o.name||'')}" placeholder="Team Elograde"></div>
